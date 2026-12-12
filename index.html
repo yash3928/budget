@@ -25,6 +25,7 @@ input,textarea,select{font:inherit;width:100%;max-width:100%;min-width:0;border:
 <button data-page="analysis">⌕ AI 프로그램 분석</button>
 <button data-page="modify">✎ 프로그램 수정</button>
 <button data-page="validation">✓ 검증 결과</button>
+<button data-page="ladder">▥ 래더 구조 편집</button>
 <button data-page="history">◷ 수정 이력</button>
 <small>HELP</small><button data-page="guide">ⓘ 개발 안내</button>
 </nav>
@@ -58,12 +59,13 @@ input,textarea,select{font:inherit;width:100%;max-width:100%;min-width:0;border:
 <section id="analysis" class="page">
 <h1>래더 사진 분석</h1><p class="sub">LS XGI 래더 화면을 첨부하고 분석할 내용을 지정합니다. PLC 원본 프로젝트는 업로드하지 않습니다.</p>
 <div class="card">
-<div class="notice" style="border-left-color:#16845b;background:#eaf7f1;color:#174b37"><b>사진 분석 준비 단계</b><br>현재 화면은 사진 선택·미리보기·요청 구성까지 지원합니다. Vision AI 연결 전이므로 실제 접점 판독이나 논리 분석을 수행했다고 표시하지 않습니다.</div>
+<div class="notice" style="border-left-color:#16845b;background:#eaf7f1;color:#174b37"><b>사진 분석 준비 단계</b><br>Vision AI 분석은 사용자가 동의한 경우 선택한 사진을 별도 분석 서버를 통해 외부 AI API로 전송합니다. 브라우저 OCR 기능은 사진을 외부로 보내지 않습니다. 회사 자료는 승인된 경우에만 사용하세요.</div>
 <div class="field"><label>대상 프로젝트</label><select id="analysisProject"><option value="">프로젝트 선택</option></select></div>
 <div class="field"><label>래더 사진 첨부</label><input id="analysisImages" type="file" multiple accept="image/png,image/jpeg,image/webp" onchange="previewFiles(this,'analysisPreview')"><div class="row" style="margin-top:8px"><span class="muted">PNG·JPG·WEBP / 최대 10장 / 파일당 10MB</span><button type="button" class="btn secondary" onclick="clearImages('analysisImages','analysisPreview')">사진 지우기</button></div><div id="analysisPreview" class="preview-grid"></div></div>
 <div class="field"><label>분석 요청</label><textarea id="analysisPrompt" placeholder="예: 이 네트워크의 자동·수동 운전 조건과 인터록 관계를 설명해 주세요."></textarea></div>
 <div class="field"><label>분석 범위</label><select id="analysisMode"><option>접점·코일·주소 판독</option><option>직렬·병렬 및 논리 관계 분석</option><option>자기유지·인터록 분석</option><option>타이머·카운터 및 명령어 분석</option><option>전체 네트워크 종합 분석</option></select></div>
-<button class="btn" onclick="prepareAnalysis()">분석 요청 구성</button>
+<button class="btn" onclick="runVisionAnalysis()">Vision AI 분석 실행</button> <button class="btn secondary" onclick="runLocalOcr()">브라우저 OCR만 실행</button> <button class="btn secondary" onclick="prepareAnalysis()">요청 요약 보기</button>
+<div class="muted" style="margin-top:8px">Vision AI는 사진을 분석해 래더 요소 후보와 논리 설명을 생성합니다. 결과는 참고용이며 NO/NC, 주소, 연결 관계를 담당자가 원본 화면과 대조해야 합니다. API 서버를 별도로 실행해야 합니다.</div>
 <div id="analysisResult" style="margin-top:16px"></div>
 </div>
 </section>
@@ -76,6 +78,33 @@ input,textarea,select{font:inherit;width:100%;max-width:100%;min-width:0;border:
 <div class="field"><label>수정 범위</label><select id="scope"><option>선택한 네트워크만 수정</option><option>관련 네트워크 및 영향 범위 분석</option><option>수정안만 작성하고 원본은 유지</option></select></div>
 <button class="btn" onclick="makeChange()">수정 제안서 만들기</button>
 <div id="changeResult" style="margin-top:16px"></div>
+</div>
+</section>
+<section id="ladder" class="page">
+<h1>래더 구조 인식·편집 시험</h1><p class="sub">OCR 결과를 바탕으로 접점·코일과 연결 관계를 사람이 확인하고 구조화하는 단계입니다.</p>
+<div class="notice"><b>4단계 자동 후보 검출 시험</b><br>사진은 브라우저 안에서 캔버스 영상처리로 분석합니다. 현재 검출기는 세로선·선 간격 등 기하학적 특징으로 접점 후보를 찾는 초기 프로토타입이며, 실제 AI 학습 모델이나 LS XGI 기호 확정 판독기가 아닙니다. 후보는 반드시 사람이 확인해야 합니다.</div>
+<div class="card" style="margin-top:14px">
+<h2>래더 사진 기호 후보 자동 검출</h2>
+<div class="field"><label>분석할 래더 사진 1장 선택</label><input id="symbolPhoto" type="file" accept="image/png,image/jpeg,image/webp"></div>
+<div class="row"><button class="btn" onclick="detectLadderCandidates()">기호 후보 검출</button><button class="btn secondary" onclick="clearSymbolDetection()">초기화</button></div>
+<div id="symbolStatus" class="muted" style="margin-top:10px">사진은 브라우저 내부에서 처리되며 서버로 전송되지 않습니다.</div>
+<div id="symbolImageView" style="margin-top:12px;max-width:100%;overflow:auto"></div>
+<div id="symbolCandidates" style="margin-top:12px"></div>
+</div>
+<div class="card" style="margin-top:14px">
+<h2>네트워크 요소 등록</h2>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="field"><label>요소 종류</label><select id="elType"><option value="NO">A접점 (NO)</option><option value="NC">B접점 (NC)</option><option value="COIL">출력 코일</option><option value="SET">SET 코일</option><option value="RST">RST 코일</option><option value="TON">TON 타이머</option><option value="CTU">CTU 카운터</option></select></div>
+<div class="field"><label>디바이스 / 명령어 주소</label><input id="elAddr" placeholder="예: X0001, M0010, Y0002"></div>
+<div class="field"><label>연결 방식</label><select id="elConn"><option value="SERIES">직렬</option><option value="PARALLEL">병렬 그룹</option><option value="OUTPUT">출력부</option></select></div>
+<div class="field"><label>주석 / 설명</label><input id="elNote" placeholder="예: 자동운전 허가 조건"></div>
+</div>
+<button class="btn" onclick="addLadderElement()">요소 추가</button>
+<div id="ladderElements" style="margin-top:14px"><div class="empty">등록된 요소가 없습니다.</div></div>
+</div>
+<div class="two" style="margin-top:14px">
+<div class="card"><div class="row"><h2>래더 미리보기</h2><button class="btn secondary" onclick="downloadLadderSvg()">SVG 저장</button></div><div id="ladderDrawing" style="width:100%;overflow:auto;background:#fbfcff;border:1px solid var(--line);border-radius:10px;padding:8px"><div class="empty">요소를 등록하면 회로 미리보기가 표시됩니다.</div></div></div>
+<div class="card"><h2>구조 데이터</h2><p class="muted">사람이 확인한 기호를 중간 논리 데이터로 표현합니다.</p><pre id="ladderJson" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fb;padding:10px;border-radius:8px;min-height:130px">[]</pre><button class="btn secondary" onclick="copyLadderJson()">구조 데이터 복사</button><div id="ladderCheck" class="notice">주소 형식 및 요소 구성을 확인하면 기본 점검 결과가 표시됩니다.</div></div>
 </div>
 </section>
 <section id="validation" class="page">
@@ -100,7 +129,7 @@ input,textarea,select{font:inherit;width:100%;max-width:100%;min-width:0;border:
 <h1>개발 안내</h1><p class="sub">실제 운영 서비스로 전환하기 위한 기술 검증 항목입니다.</p>
 <div class="card">
 <h2>보안 운영 원칙</h2>
-<ul><li><b>PLC 원본 파일 업로드 금지:</b> XG5000 프로젝트 및 백업 파일은 이 웹사이트에 첨부하지 않습니다.</li><li><b>사진 최소화:</b> 수정에 필요한 네트워크 부분만 캡처하고 민감정보는 사전에 마스킹합니다.</li><li><b>현재 시제품:</b> 이미지 파일은 브라우저 메모리에서 미리보기만 하며 서버 전송·영구 저장·AI 판독은 하지 않습니다. 분석 요청 구성은 가능하지만 실제 Vision AI 연동은 다음 개발 단계입니다.</li><li><b>외부 서비스 사용 전:</b> 회사 보안 규정과 승인 절차를 확인하고, 승인되지 않은 사진은 업로드하지 않습니다.</li><li><b>자료 정리:</b> 작업 후 사진 지우기 버튼을 누르거나 브라우저 탭을 닫습니다.</li></ul>
+<ul><li><b>PLC 원본 파일 업로드 금지:</b> XG5000 프로젝트 및 백업 파일은 이 웹사이트에 첨부하지 않습니다.</li><li><b>사진 최소화:</b> 수정에 필요한 네트워크 부분만 캡처하고 민감정보는 사전에 마스킹합니다.</li><li><b>현재 시제품:</b> 이미지 파일은 브라우저 내에서 미리보기 및 OCR 처리합니다. OCR 라이브러리와 영문 학습 데이터는 CDN에서 내려받을 수 있지만 이미지 자체는 서버로 전송하지 않습니다. OCR은 문자 판독만 수행하며 기호·배선·논리 분석은 아직 지원하지 않습니다.</li><li><b>외부 서비스 사용 전:</b> 회사 보안 규정과 승인 절차를 확인하고, 승인되지 않은 사진은 업로드하지 않습니다.</li><li><b>자료 정리:</b> 작업 후 사진 지우기 버튼을 누르거나 브라우저 탭을 닫습니다.</li></ul>
 <h2 style="margin-top:20px">필요한 연동 모듈</h2>
 <div class="steps"><div class="step"><b>01 · 이미지 판독</b>래더 사진의 접점·코일·주소·주석 인식</div><div class="step"><b>02 · 논리 구성</b>네트워크와 인터록 관계 구조화</div><div class="step"><b>03 · AI 변경안</b>요구사항에 맞춘 변경 전후 비교</div><div class="step"><b>04 · 검증·출력</b>원본 대조, XG5000 검증 및 승인</div></div>
 <h2 style="margin-top:20px">운영 전 필수 결정</h2>
@@ -111,6 +140,7 @@ input,textarea,select{font:inherit;width:100%;max-width:100%;min-width:0;border:
 </div>
 <script>
 let projects=[], history=[];
+let ocrWorkerPromise=null;
 function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));}
 document.querySelectorAll('nav button[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 function refresh(){
@@ -152,12 +182,113 @@ function prepareAnalysis(){
  const safeNames=imgs.map(f=>esc(f.name)).join('<br>');
  document.getElementById('analysisResult').innerHTML=`<div class="notice"><b>분석 요청 구성이 완료되었습니다.</b><br>아직 Vision AI 분석 서버가 연결되지 않아 실제 이미지 판독은 수행하지 않았습니다. 이 단계에서는 사진이 브라우저 미리보기로만 열리며 서버로 전송되지 않습니다.</div><h2 style="margin-top:14px">분석 요청 요약</h2><p><b>대상:</b> ${esc(p.name)} · LS XGI</p><p><b>사진 수:</b> ${imgs.length}장</p><p><b>파일:</b><br>${safeNames}</p><p><b>분석 범위:</b> ${esc(mode)}</p><p><b>요청:</b> ${esc(q)}</p><h2>AI 연동 후 수행할 분석</h2><ol><li>이미지 품질 및 네트워크 경계 확인</li><li>접점·코일·주소·명령어 판독</li><li>직렬·병렬 연결 구조화</li><li>판독 불확실 항목을 사용자에게 확인</li><li>논리 설명과 래더 재구성 이미지 생성</li></ol><p class="muted">사진 파일은 현재 서버에 저장되지 않습니다. 분석이 끝나면 사진 지우기를 눌러 미리보기를 정리할 수 있습니다.</p>`;
 }
+
+async function runVisionAnalysis(){
+ const p=projects[+document.getElementById('analysisProject').value], q=document.getElementById('analysisPrompt').value.trim(), imgs=[...document.getElementById('analysisImages').files], mode=document.getElementById('analysisMode').value;
+ if(!p||!q||!imgs.length){alert('프로젝트, 래더 사진, 분석 요청을 모두 입력해 주세요.');return;}
+ const ok=confirm('선택한 래더 사진과 분석 요청이 설정된 Vision AI 분석 서버를 통해 외부 AI 서비스로 전송됩니다. 회사 보안 승인을 받은 자료만 진행하세요. 계속할까요?');
+ if(!ok)return;
+ const out=document.getElementById('analysisResult'); out.innerHTML='<div class="notice">Vision AI 분석 중입니다. 사진은 서버 디스크에 저장하지 않고 요청 처리 후 메모리에서 해제합니다.</div>';
+ const fd=new FormData(); fd.append('prompt',q); fd.append('mode',mode); fd.append('project_model',p.model||'LS XGI'); imgs.forEach(f=>fd.append('images',f,f.name));
+ try{
+   const r=await fetch((window.PLC_AI_API_URL||'http://localhost:8787')+'/api/analyze',{method:'POST',body:fd});
+   const data=await r.json(); if(!r.ok)throw new Error(data.detail||'분석 서버 요청 실패');
+   const items=(data.elements||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.kind||'미확인')}</td><td>${esc(x.address||'미판독')}</td><td>${esc(x.contact_type||'미확인')}</td><td>${esc(x.confidence||'미제공')}</td><td>${esc(x.evidence||'')}</td></tr>`).join('');
+   const questions=(data.questions||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+   out.innerHTML=`<div class="notice"><b>Vision AI 응답을 받았습니다.</b><br>AI 판독 결과이며 검증된 PLC 프로그램이 아닙니다.</div><h2>분석 요약</h2><p>${esc(data.summary||'요약 없음')}</p><h2>인식 요소 후보</h2><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>종류</th><th>주소</th><th>접점 유형</th><th>신뢰도</th><th>근거</th></tr></thead><tbody>${items||'<tr><td colspan="6">요소 후보가 반환되지 않았습니다.</td></tr>'}</tbody></table></div><h2>회로 및 논리 해석</h2><p>${esc(data.logic_analysis||'판독 불가')}</p><h2>확인 필요 사항</h2><ul>${questions||'<li>원본 XG5000 화면과 대조하세요.</li>'}</ul><h2>주의 사항</h2><p>${esc((data.limitations||[]).join(' · ')||'실제 설비 적용 전 XG5000 검증이 필요합니다.')}</p><button class="btn secondary" onclick="clearImages('analysisImages','analysisPreview')">사진 지우기</button>`;
+ }catch(e){out.innerHTML=`<div class="notice">Vision AI 분석에 실패했습니다: ${esc(e.message||String(e))}<br>서버 주소, API 키, 네트워크 연결을 확인하세요.</div>`;}
+}
+
+async function loadOcr(){
+ if(ocrWorkerPromise) return ocrWorkerPromise;
+ ocrWorkerPromise=(async()=>{
+   if(!window.Tesseract){
+     await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('OCR 라이브러리를 불러오지 못했습니다. 인터넷 연결 또는 CDN 접근을 확인해 주세요.'));document.head.appendChild(sc);});
+   }
+   return await Tesseract.createWorker('eng',1,{logger:m=>{const el=document.getElementById('ocrProgress');if(el&&m.status)el.textContent=m.status+(m.progress!=null?' '+Math.round(m.progress*100)+'%':'');}});
+ })();
+ return ocrWorkerPromise;
+}
+async function runLocalOcr(){
+ const p=projects[+document.getElementById('analysisProject').value], q=document.getElementById('analysisPrompt').value.trim(), imgs=[...document.getElementById('analysisImages').files], mode=document.getElementById('analysisMode').value;
+ if(!p||!imgs.length){alert('프로젝트와 래더 사진을 선택해 주세요.');return;}
+ const out=document.getElementById('analysisResult');
+ out.innerHTML='<div class="card"><b>브라우저 내 문자 판독 준비 중</b><p id="ocrProgress" class="muted">OCR 엔진 로딩 중…</p><div id="ocrOutput"></div></div>';
+ try{
+   const worker=await loadOcr(); let all=[];
+   for(let i=0;i<imgs.length;i++){
+     document.getElementById('ocrProgress').textContent=`사진 ${i+1}/${imgs.length} 판독 중…`;
+     const result=await worker.recognize(imgs[i]);
+     all.push({name:imgs[i].name,text:result.data.text||'',confidence:Math.round(result.data.confidence||0)});
+   }
+   const html=all.map((r,i)=>`<div class="card" style="margin-top:10px"><b>${esc(r.name)}</b> <span class="pill">문자 인식 신뢰도 ${r.confidence}%</span><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fb;padding:10px;border-radius:8px">${esc(r.text||'인식된 문자가 없습니다.')}</pre></div>`).join('');
+   document.getElementById('ocrProgress').textContent='문자 판독 완료';
+   document.getElementById('ocrOutput').innerHTML=html+`<div class="notice"><b>판독 결과의 한계</b><br>이 결과는 OCR로 읽힌 문자 후보일 뿐입니다. X/Y/M/D 주소의 실제 의미, 접점의 NO/NC 구분, 직렬·병렬 배선, 코일 연결 및 네트워크 논리는 검증되지 않았습니다. OCR 결과를 실제 PLC 수정 근거로 단독 사용하지 마세요.</div><p><b>분석 범위:</b> ${esc(mode)}<br><b>요청:</b> ${esc(q||'미입력')}</p>`;
+ }catch(e){document.getElementById('ocrProgress').textContent='판독을 시작하지 못했습니다.';document.getElementById('ocrOutput').innerHTML=`<div class="notice">${esc(e.message||String(e))}<br>사진 파일 자체는 서버로 전송하지 않았습니다.</div>`;ocrWorkerPromise=null;}
+}
 function makeChange(){
  const p=projects[+document.getElementById('modifyProject').value],q=document.getElementById('modifyPrompt').value.trim(),imgs=[...document.getElementById('modifyImages').files];
  if(!p||!q){alert('프로젝트와 수정 요청을 입력해 주세요.');return}
  history.unshift({type:'수정 제안 요청',project:p.name,detail:q,date:new Date().toLocaleString('ko-KR')});refresh();
  document.getElementById('changeResult').innerHTML=`<div class="notice">실제 PLC 코드는 변경되지 않았습니다. 첨부 사진은 브라우저에서 미리보기만 하며 서버로 전송되지 않습니다. AI 판독·수정 기능은 아직 연결되지 않았습니다.</div><h2 style="margin-top:14px">변경 요청서</h2><p><b>대상 프로젝트:</b> ${esc(p.name)}</p><p><b>요청:</b> ${esc(q)}</p><p><b>첨부 래더 사진:</b> ${imgs.length}개</p><p><b>다음 단계:</b> 대상 네트워크 식별 → 변경 전후 논리 비교 → 인터록 보존 검사 → 담당자 승인.</p>`;
 }
+
+let ladderElements=[];
+
+let detectedCandidates=[];
+function clearSymbolDetection(){detectedCandidates=[];document.getElementById('symbolPhoto').value='';document.getElementById('symbolStatus').textContent='초기화했습니다. 사진은 서버로 전송되지 않았습니다.';document.getElementById('symbolImageView').innerHTML='';document.getElementById('symbolCandidates').innerHTML='';}
+async function detectLadderCandidates(){
+ const file=document.getElementById('symbolPhoto').files[0]; if(!file){alert('래더 사진을 선택해 주세요.');return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){alert('JPG·PNG·WEBP, 10MB 이하 파일만 지원합니다.');return;}
+ const status=document.getElementById('symbolStatus');status.textContent='브라우저에서 이미지 분석 중…';
+ try{
+  const img=new Image(), url=URL.createObjectURL(file);
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});
+  const scale=Math.min(1,1400/img.naturalWidth,1000/img.naturalHeight), w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);
+  const data=ctx.getImageData(0,0,w,h).data, dark=new Uint8Array(w*h); let sum=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4, lum=.299*data[i]+.587*data[i+1]+.114*data[i+2]; if(lum<145){dark[y*w+x]=1;sum++;}}
+  // Find long vertical strokes, excluding outer page margins. Candidate pairs are geometry-only; they are not classified as NO/NC automatically.
+  const cols=[];for(let x=Math.floor(w*.08);x<Math.floor(w*.92);x++){let run=0,best=0;for(let y=Math.floor(h*.08);y<Math.floor(h*.92);y++){if(dark[y*w+x]){run++;best=Math.max(best,run);}else run=0;}if(best>=Math.max(10,h*.035))cols.push({x,best});}
+  const groups=[];for(const c of cols){const g=groups[groups.length-1];if(g&&c.x-g[g.length-1].x<=2)g.push(c);else groups.push([c]);}
+  const strokes=groups.map(g=>({x:Math.round(g.reduce((a,b)=>a+b.x,0)/g.length),height:Math.max(...g.map(v=>v.best))}));
+  const candidates=[];for(let i=0;i<strokes.length-1;i++){const a=strokes[i],b=strokes[i+1],gap=b.x-a.x;if(gap>=5&&gap<=Math.max(34,w*.045)&&Math.min(a.height,b.height)>=Math.max(10,h*.035)){const y=Math.round(h*.5);candidates.push({x:a.x-9,y:Math.max(0,y-35),width:gap+27,height:70,score:Math.min(88,55+Math.round(Math.min(a.height,b.height)/h*100)),suggestion:'접점 기호 후보'});i++;}}
+  detectedCandidates=candidates;
+  const preview=document.createElement('canvas');preview.width=w;preview.height=h;const pctx=preview.getContext('2d');pctx.drawImage(img,0,0,w,h);pctx.lineWidth=2;pctx.strokeStyle='#e53935';pctx.fillStyle='rgba(229,57,53,.10)';candidates.forEach((c,i)=>{pctx.fillRect(c.x,c.y,c.width,c.height);pctx.strokeRect(c.x,c.y,c.width,c.height);pctx.fillStyle='#e53935';pctx.font='bold 15px sans-serif';pctx.fillText(String(i+1),c.x+3,c.y+16);pctx.fillStyle='rgba(229,57,53,.10)';});
+  const shown=document.getElementById('symbolImageView');shown.innerHTML='';preview.style.width='100%';preview.style.height='auto';preview.style.border='1px solid #dce2ec';preview.style.borderRadius='8px';shown.append(preview);
+  status.textContent=`이미지 크기 ${img.naturalWidth}×${img.naturalHeight} · 어두운 픽셀 ${sum.toLocaleString()}개 · 기하학적 접점 후보 ${candidates.length}개 검출. 후보 개수는 실제 기호 개수와 다를 수 있습니다.`;
+  renderDetectedCandidates();URL.revokeObjectURL(url);
+ }catch(e){status.textContent='이미지를 분석하지 못했습니다: '+(e.message||e);}
+}
+function renderDetectedCandidates(){const root=document.getElementById('symbolCandidates');if(!detectedCandidates.length){root.innerHTML='<div class="notice">접점 후보를 찾지 못했습니다. 해상도·명암·화면 기울기를 확인하거나 수동 등록 기능을 이용하세요. 코일·타이머·카운터 자동 인식은 아직 지원하지 않습니다.</div>';return;}
+ root.innerHTML='<h3>검출 후보 — 사용자 확인 필요</h3>'+detectedCandidates.map((c,i)=>`<div class="card" style="margin:8px 0"><div class="row"><b>후보 ${i+1}</b><span class="pill warn">기하학 점수 ${c.score}% · 미확정</span></div><p class="muted">사진 내 위치: x=${c.x}, y=${c.y} · 폭 ${c.width}px</p><div class="field"><label>기호를 직접 확인해 선택</label><select id="candidateType${i}"><option value="NO">A접점 (NO)</option><option value="NC">B접점 (NC)</option><option value="UNKNOWN">판독 불가</option></select></div><div class="field"><label>디바이스 주소 직접 입력</label><input id="candidateAddr${i}" placeholder="예: X0001"></div><button class="btn secondary" onclick="acceptCandidate(${i})">확인 후 구조에 추가</button></div>`).join('')+'<div class="notice">점수는 세로선 간격 등 영상 특징에 대한 휴리스틱 점수이며 AI 인식 신뢰도나 정확도 통계가 아닙니다. 주소는 자동 판독되지 않았습니다.</div>';
+}
+function acceptCandidate(i){const c=detectedCandidates[i],type=document.getElementById('candidateType'+i).value,address=document.getElementById('candidateAddr'+i).value.trim().toUpperCase();if(type==='UNKNOWN'){alert('판독 불가로 선택했습니다. 구조에 추가하지 않습니다.');return;}if(!address){alert('주소를 직접 입력해 주세요.');return;}ladderElements.push({id:ladderElements.length+1,type,address,connection:'SERIES',note:`사진 후보 ${i+1} · 좌표 ${c.x},${c.y}`,confirmedByUser:true,source:'manual-confirmed-candidate'});renderLadderModel();alert('사용자가 확인한 후보를 구조 데이터에 추가했습니다. 실제 회로 연결 관계는 별도로 확인해야 합니다.');}
+
+function addLadderElement(){
+ const type=document.getElementById('elType').value, address=document.getElementById('elAddr').value.trim().toUpperCase(), connection=document.getElementById('elConn').value, note=document.getElementById('elNote').value.trim();
+ if(!address){alert('디바이스 주소 또는 명령어를 입력해 주세요.');return;}
+ ladderElements.push({id:ladderElements.length+1,type,address,connection,note,confirmedByUser:true});
+ document.getElementById('elAddr').value='';document.getElementById('elNote').value='';renderLadderModel();
+}
+function removeLadderElement(i){ladderElements.splice(i,1);renderLadderModel();}
+function renderLadderModel(){
+ const labels={NO:'A접점',NC:'B접점',COIL:'코일',SET:'SET',RST:'RST',TON:'TON',CTU:'CTU'};
+ document.getElementById('ladderElements').innerHTML=ladderElements.length?'<table><thead><tr><th>종류</th><th>주소</th><th>연결</th><th>삭제</th></tr></thead><tbody>'+ladderElements.map((e,i)=>`<tr><td>${labels[e.type]}</td><td>${esc(e.address)}</td><td>${e.connection==='SERIES'?'직렬':e.connection==='PARALLEL'?'병렬 그룹':'출력부'}</td><td><button class="btn secondary" onclick="removeLadderElement(${i})">삭제</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">등록된 요소가 없습니다.</div>';
+ document.getElementById('ladderJson').textContent=JSON.stringify({platform:'LS XGI',network:1,elements:ladderElements,logicVerified:false},null,2);
+ const width=Math.max(560,ladderElements.length*145+100), y=95; let x=65, shapes='';
+ shapes+=`<line x1="25" y1="${y}" x2="45" y2="${y}" stroke="#263650" stroke-width="3"/>`;
+ ladderElements.forEach((e,i)=>{let xx=65+i*140; if(e.type==='NO'||e.type==='NC'){shapes+=`<line x1="${xx-20}" y1="${y}" x2="${xx}" y2="${y}" stroke="#263650" stroke-width="2"/><line x1="${xx}" y1="${y-24}" x2="${xx}" y2="${y+24}" stroke="#263650" stroke-width="3"/><line x1="${xx+18}" y1="${y-24}" x2="${xx+18}" y2="${y+24}" stroke="#263650" stroke-width="3"/>${e.type==='NC'?`<line x1="${xx-5}" y1="${y+22}" x2="${xx+23}" y2="${y-22}" stroke="#c33b45" stroke-width="2"/>`:''}<line x1="${xx+18}" y1="${y}" x2="${xx+42}" y2="${y}" stroke="#263650" stroke-width="2"/>`;}else{shapes+=`<line x1="${xx-20}" y1="${y}" x2="${xx}" y2="${y}" stroke="#263650" stroke-width="2"/><rect x="${xx}" y="${y-22}" width="62" height="44" rx="5" fill="#eaf0ff" stroke="#2459d3" stroke-width="2"/><text x="${xx+31}" y="${y+5}" text-anchor="middle" font-size="12" fill="#172033">${e.type}</text><line x1="${xx+62}" y1="${y}" x2="${xx+82}" y2="${y}" stroke="#263650" stroke-width="2"/>`;}
+ shapes+=`<text x="${xx+10}" y="${y-38}" font-size="11" fill="#172033">${esc(e.address)}</text>`;
+ });
+ const end=ladderElements.length?65+(ladderElements.length-1)*140+82:45;shapes+=`<line x1="${end}" y1="${y}" x2="${width-25}" y2="${y}" stroke="#263650" stroke-width="3"/><line x1="25" y1="35" x2="25" y2="155" stroke="#263650" stroke-width="4"/><line x1="${width-25}" y1="35" x2="${width-25}" y2="155" stroke="#263650" stroke-width="4"/>`;
+ document.getElementById('ladderDrawing').innerHTML=`<svg id="ladderSvg" xmlns="http://www.w3.org/2000/svg" width="${width}" height="190" viewBox="0 0 ${width} 190"><rect width="100%" height="100%" fill="#fbfcff"/>${shapes}<text x="35" y="175" font-size="10" fill="#687386">전원 레일</text><text x="${width-75}" y="175" font-size="10" fill="#687386">출력 방향</text></svg>`;
+ const invalid=ladderElements.filter(e=>!/^([XYMP])\w{1,8}$|^[MDTCK]\w{1,8}$/i.test(e.address));
+ document.getElementById('ladderCheck').textContent=invalid.length?'주소 형식 확인이 필요한 항목: '+invalid.map(e=>e.address).join(', '):'기본 문자 형식 점검 통과. 단, 주소의 실제 유효성·연결 논리·XGI 명령어 적합성은 검증되지 않았습니다.';
+}
+function downloadLadderSvg(){const svg=document.getElementById('ladderSvg');if(!svg){alert('먼저 요소를 등록해 주세요.');return;}const blob=new Blob([svg.outerHTML],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ladder-preview.svg';a.click();URL.revokeObjectURL(url);}
+function copyLadderJson(){const t=document.getElementById('ladderJson').textContent;navigator.clipboard?.writeText(t).then(()=>alert('구조 데이터를 복사했습니다.')).catch(()=>alert('브라우저에서 복사를 허용하지 않았습니다.'));}
+
 refresh();
 </script>
 </body></html>

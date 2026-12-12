@@ -1,32 +1,37 @@
-# PLC AI Studio — LS XGI 사진 기반 분석 시제품
+# PLC AI Studio - Phase 5 Vision AI Connector (prototype)
 
-## 현재 포함된 기능
-- 반응형 PC/모바일 웹 화면
-- LS XGI 프로젝트 메타정보 등록
-- 래더 사진 여러 장 선택 및 브라우저 내 미리보기
-- 사진 파일 형식(JPG/PNG/WEBP), 장당 10MB, 최대 10장 검사
-- 래더 사진 분석 요청 구성 및 요약
-- 수정 요청 및 검증 체크리스트 화면
+## Included
+- GitHub Pages frontend with explicit external-AI consent before sending images.
+- Separate FastAPI backend; API key remains server-side.
+- Images are held in request memory only by this app; not written to disk/database.
+- OpenAI Responses API image input (`detail: original`) and `store: false`.
+- JSON response with element candidates, logic analysis, questions, and limitations.
 
-## 현재 구현되지 않은 기능
-- Vision AI/OCR 실제 이미지 판독
-- 접점·코일·주소·직렬·병렬 구조 자동 인식
-- LS XGI 논리 엔진 및 수정안 생성
-- 서버 저장, 사용자 인증, 접근제어
-- XG5000 프로젝트 생성/컴파일
+## Important status
+This is an integration prototype, not a validated LS XGI ladder parser. Vision output can misread addresses, NO/NC contacts, symbols, branches, and network boundaries. It must not be used as PLC code or as sole evidence for changes. No XG5000 project generation, compile, simulation, PLC connection, or download is implemented.
 
-분석 요청 구성 버튼은 작업 내용을 정리하는 UI이며, AI 분석을 실행하지 않습니다.
+## Run backend on Windows
+1. Install Python 3.11+.
+2. Open PowerShell in this folder and run:
+   `py -m venv .venv`
+   `.venv\\Scripts\\activate`
+   `py -m pip install -r requirements.txt`
+3. Copy `.env.example` to `.env`, set `OPENAI_API_KEY`, and set `ALLOWED_ORIGINS` to the exact GitHub Pages origin (e.g. `https://USERNAME.github.io`).
+4. Set environment variables from `.env` (this minimal sample does not auto-load .env), or set them in PowerShell:
+   `$env:OPENAI_API_KEY="..."`
+   `$env:ALLOWED_ORIGINS="https://USERNAME.github.io,http://localhost:8000"`
+5. Start: `uvicorn server:app --host 127.0.0.1 --port 8787`
+6. For local frontend testing, serve the folder: `py -m http.server 8000` and open `http://localhost:8000`.
+7. Check `http://127.0.0.1:8787/health`.
 
-## 보안 안내
-- 사진은 브라우저 미리보기만 하며 서버로 전송되지 않습니다.
-- PLC 원본 프로젝트 업로드 기능은 없습니다.
-- GitHub Pages는 공개 정적 호스팅입니다. 회사 정책상 공개 웹페이지에서 자료를 열어도 되는지 확인하고 승인된 이미지로만 테스트하세요.
-- 실제 AI 분석을 연결할 때는 회사 승인된 전송 경로, API 키 보호용 백엔드, 접근 통제, 보관·삭제 정책을 별도로 구현해야 합니다.
+## Deployment note
+GitHub Pages cannot run this Python API. The backend must run on a separate approved host with HTTPS and firewall/access controls. The frontend defaults to `http://localhost:8787`; edit `window.PLC_AI_API_URL` in `index.html` to the HTTPS backend URL before production use. Never place the API key in HTML, JavaScript, GitHub, or a public repository.
 
-## GitHub Pages 배포
-1. 저장소 루트의 `index.html`, `README.md`를 이 패키지 파일로 교체합니다.
-2. `.nojekyll` 파일이 없으면 추가합니다.
-3. Commit changes 합니다.
-4. Settings → Pages → Deploy from a branch → `main` / `/(root)` 설정을 확인합니다.
+## Data and privacy
+The frontend asks for explicit confirmation before sending selected images to the configured API server. The server does not persist uploaded image bytes locally and sends them to the OpenAI Responses API with `store:false`. This does not mean zero retention: API abuse-monitoring and other applicable data controls may still apply. Review the current OpenAI API data controls and obtain company approval before transmitting company images. Do not use this prototype with unapproved company material.
 
-이 패키지는 프런트엔드 시제품이며 실제 PLC 수정·검증을 수행하지 않습니다.
+## Limits
+- Up to 10 images, 10 MB each; PNG/JPEG/WEBP only.
+- Model name is configurable with `OPENAI_MODEL`.
+- No authentication/rate limiting is included; do not expose the backend publicly as-is.
+- Add HTTPS, authentication, audit controls, request limits, and approved retention policy before multi-user deployment.
