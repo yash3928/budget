@@ -65,7 +65,7 @@ pre{white-space:pre-wrap;background:#111d35;color:#d9e5ff;padding:14px;border-ra
 <div class="field"><label>설비명</label><input id="equip" placeholder="예: 1계열 송풍기"></div>
 <div class="field"><label>PLC 모델</label><select id="model"><option>LS XGI</option><option>LS XGK</option><option>LS XGB</option></select></div>
 <div class="field"><label>프로젝트 / 내보내기 파일</label><input id="files" type="file" multiple accept=".xgp,.prg,.gdv,.cfg,.zip,.pdf,.csv,.txt"></div>
-<div class="muted">등록한 파일은 실행 중인 서버의 storage 폴더에 저장됩니다. 현재 단계에서는 사내 배포 전 단일 PC 테스트용이며, 로그인·권한 기능은 다음 단계에서 추가합니다.</div>
+<div class="muted">GitHub Pages 미리보기 버전입니다. 프로젝트명과 파일명은 현재 브라우저 화면에서만 임시 관리되며 서버에 업로드되거나 영구 저장되지 않습니다.</div>
 <div style="margin-top:14px"><button class="btn" onclick="addProject()">프로젝트 등록</button></div>
 </div>
 <div class="card" style="margin-top:16px"><h2>등록 목록</h2><div id="projectTable" class="empty">등록된 프로젝트가 없습니다.</div></div>
@@ -120,50 +120,34 @@ pre{white-space:pre-wrap;background:#111d35;color:#d9e5ff;padding:14px;border-ra
 </div>
 <script>
 let projects=[], history=[];
-const API = (location.protocol.startsWith('http') ? '' : 'http://127.0.0.1:8000');
-async function api(path, options={}) {
-  const r = await fetch(API + path, options);
-  if (!r.ok) { const t=await r.text(); throw new Error(t || `HTTP ${r.status}`); }
-  return r.status===204 ? null : r.json();
-}
 function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));}
 document.querySelectorAll('nav button[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function refresh(){
- try {
-  projects=await api('/api/projects');
-  document.getElementById('projectCount').textContent=projects.length;
-  document.getElementById('fileCount').textContent=projects.reduce((n,p)=>n+p.files.length,0);
-  const opts='<option value="">프로젝트 선택</option>'+projects.map((p,i)=>`<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.model)})</option>`).join('');
-  ['analysisProject','modifyProject'].forEach(id=>document.getElementById(id).innerHTML=opts);
-  document.getElementById('recent').innerHTML=projects.length?projects.slice(0,4).map(p=>`<p>▤ <b>${esc(p.name)}</b> <span class="muted">· ${p.files.length}개 파일</span></p>`).join(''):'<div class="empty">등록된 프로젝트가 없습니다.</div>';
-  document.getElementById('projectTable').innerHTML=projects.length?'<table><thead><tr><th>설비명</th><th>모델</th><th>파일</th><th>등록일</th></tr></thead><tbody>'+projects.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.model)}</td><td>${p.files.map(f=>`<a href="${API}/api/files/${encodeURIComponent(f.id)}/download">${esc(f.original_name)}</a>`).join('<br>')||'파일 없음'}</td><td>${esc(p.created_at.slice(0,10))}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">등록된 프로젝트가 없습니다.</div>';
-  document.getElementById('historyList').innerHTML=history.length?history.map(h=>`<p><b>${esc(h.type)}</b> · ${esc(h.project)}<br><span class="muted">${esc(h.detail)} · ${h.date}</span></p>`).join(''):'<div class="empty">아직 수정 이력이 없습니다.</div>';
- } catch(e) { showError('서버 연결 실패: '+e.message+'<br>README의 실행 순서대로 백엔드를 먼저 실행해 주세요.'); }
+function refresh(){
+ document.getElementById('projectCount').textContent=projects.length;
+ document.getElementById('fileCount').textContent=projects.reduce((n,p)=>n+p.files.length,0);
+ const opts='<option value="">프로젝트 선택</option>'+projects.map((p,i)=>`<option value="${i}">${esc(p.name)} (${esc(p.model)})</option>`).join('');
+ ['analysisProject','modifyProject'].forEach(id=>document.getElementById(id).innerHTML=opts);
+ document.getElementById('recent').innerHTML=projects.length?projects.slice(-4).reverse().map(p=>`<p>▤ <b>${esc(p.name)}</b> <span class="muted">· ${p.files.length}개 파일</span></p>`).join(''):'<div class="empty">등록된 프로젝트가 없습니다.</div>';
+ document.getElementById('projectTable').innerHTML=projects.length?'<table><thead><tr><th>설비명</th><th>모델</th><th>파일</th><th>등록일</th></tr></thead><tbody>'+projects.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.model)}</td><td>${p.files.map(esc).join('<br>')||'파일 없음'}</td><td>${p.date}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">등록된 프로젝트가 없습니다.</div>';
+ document.getElementById('historyList').innerHTML=history.length?history.map(h=>`<p><b>${esc(h.type)}</b> · ${esc(h.project)}<br><span class="muted">${esc(h.detail)} · ${h.date}</span></p>`).join(''):'<div class="empty">아직 수정 이력이 없습니다.</div>';
 }
-function showError(msg){document.getElementById('projectTable').innerHTML=`<div class="notice">${msg}</div>`;}
-async function addProject(){
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function addProject(){
  const name=document.getElementById('equip').value.trim(), fs=[...document.getElementById('files').files];
  if(!name){alert('설비명을 입력해 주세요.');return}
- try{
-  const p=await api('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,model:document.getElementById('model').value})});
-  for(const f of fs){const fd=new FormData();fd.append('file',f);await api(`/api/projects/${p.id}/files`,{method:'POST',body:fd});}
-  document.getElementById('equip').value='';document.getElementById('files').value='';
-  await refresh();alert('프로젝트와 파일을 서버 저장소에 등록했습니다.');
- }catch(e){alert('등록 실패: '+e.message);}
+ projects.push({name,model:document.getElementById('model').value,files:fs.map(f=>f.name),date:new Date().toLocaleDateString('ko-KR')});
+ document.getElementById('equip').value='';document.getElementById('files').value='';refresh();alert('현재 브라우저 세션에 프로젝트 목록을 등록했습니다.');
 }
-async function mockAnalysis(){
- const id=document.getElementById('analysisProject').value,q=document.getElementById('analysisPrompt').value.trim();
- if(!id||!q){alert('프로젝트와 분석 요청을 입력해 주세요.');return}
- const p=projects.find(x=>x.id===id);
- document.getElementById('analysisResult').innerHTML=`<div class="notice">분석 요청 입력 단계입니다. PLC 파일 파서 및 AI 분석 엔진은 다음 개발 단계에서 연결합니다.</div><h2 style="margin-top:14px">분석 요청 미리보기</h2><p><b>대상:</b> ${esc(p.name)}</p><p><b>요청:</b> ${esc(q)}</p><p><b>등록 파일:</b> ${p.files.map(f=>esc(f.original_name)).join(', ')||'없음'}</p>`;
+function mockAnalysis(){
+ const p=projects[+document.getElementById('analysisProject').value],q=document.getElementById('analysisPrompt').value.trim();
+ if(!p||!q){alert('프로젝트와 분석 요청을 입력해 주세요.');return}
+ document.getElementById('analysisResult').innerHTML=`<div class="notice">시제품 미리보기입니다. 실제 래더 파일 파싱이나 AI 분석은 실행되지 않았습니다.</div><h2 style="margin-top:14px">분석 작업 접수 미리보기</h2><p><b>대상:</b> ${esc(p.name)}</p><p><b>요청:</b> ${esc(q)}</p><p><b>실제 구현 시 분석할 항목:</b> 프로그램 블록, 네트워크, 변수·주석, 접점·코일 참조, 인터록 관계.</p>`;
 }
-async function makeChange(){
- const id=document.getElementById('modifyProject').value,q=document.getElementById('modifyPrompt').value.trim();
- if(!id||!q){alert('프로젝트와 수정 요청을 입력해 주세요.');return}
- const p=projects.find(x=>x.id===id);
+function makeChange(){
+ const p=projects[+document.getElementById('modifyProject').value],q=document.getElementById('modifyPrompt').value.trim();
+ if(!p||!q){alert('프로젝트와 수정 요청을 입력해 주세요.');return}
  history.unshift({type:'수정 제안 요청',project:p.name,detail:q,date:new Date().toLocaleString('ko-KR')});refresh();
- document.getElementById('changeResult').innerHTML=`<div class="notice">현재 단계에서는 실제 PLC 코드를 변경하지 않습니다. AI 변경 제안 및 검증은 다음 단계에서 구현합니다.</div><h2 style="margin-top:14px">변경 요청서</h2><p><b>대상 프로젝트:</b> ${esc(p.name)}</p><p><b>요청:</b> ${esc(q)}</p><p><b>다음 단계:</b> 대상 네트워크 식별 → 변경 전후 논리 비교 → 인터록 보존 검사 → 담당자 승인.</p>`;
+ document.getElementById('changeResult').innerHTML=`<div class="notice">실제 PLC 코드는 변경되지 않았습니다. 이 화면은 요구사항 접수 및 변경 검토 흐름의 시제품입니다.</div><h2 style="margin-top:14px">변경 요청서</h2><p><b>대상 프로젝트:</b> ${esc(p.name)}</p><p><b>요청:</b> ${esc(q)}</p><p><b>다음 단계:</b> 대상 네트워크 식별 → 변경 전후 논리 비교 → 인터록 보존 검사 → 담당자 승인.</p>`;
 }
 refresh();
 </script>
