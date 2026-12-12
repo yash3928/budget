@@ -5,34 +5,18 @@
 <title>PLC AI Studio</title>
 <style>
 :root{--bg:#f4f6fa;--panel:#fff;--ink:#172033;--muted:#687386;--line:#e4e9f1;--blue:#2459d3;--blue2:#eaf0ff;--green:#16845b;--amber:#a96b08;--red:#c33b45}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{height:64px;background:#111d35;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:2}
-.brand{font-weight:750;letter-spacing:.2px}.brand span{color:#8fb1ff}.tag{font-size:12px;color:#c9d6ef;border:1px solid #40506d;padding:4px 8px;border-radius:99px}
-.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 64px)}
-nav{background:#182641;padding:18px 12px;color:#d8e1f1}nav small{display:block;color:#8293b1;padding:10px 12px 6px}
-nav button{width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:11px 12px;border-radius:9px;cursor:pointer;font-size:14px;margin:2px 0}
-nav button.active,nav button:hover{background:#2b3d60;color:white}
-main{padding:28px;max-width:1440px;width:100%;margin:auto}.page{display:none}.page.active{display:block}
-h1{font-size:25px;margin:0 0 5px}h2{font-size:17px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 22px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.two{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 12px #1b2b4a08}
-.stat{font-size:28px;font-weight:750;margin-top:6px}.muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.btn{border:0;border-radius:9px;background:var(--blue);color:white;padding:10px 14px;font-weight:650;cursor:pointer}.btn.secondary{background:#edf1f8;color:#263650}.btn:disabled{opacity:.45;cursor:not-allowed}
-input,textarea,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;background:white;color:var(--ink)}
-textarea{min-height:120px;resize:vertical}.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}
-.pill{font-size:12px;border-radius:99px;padding:4px 8px;background:#edf1f8;color:#43516a;white-space:nowrap}.ok{background:#e5f5ee;color:var(--green)}.warn{background:#fff4df;color:var(--amber)}.err{background:#ffeaec;color:var(--red)}
-.drop{border:2px dashed #b9c7df;border-radius:12px;padding:28px;text-align:center;background:#f9fbff}
-pre{white-space:pre-wrap;background:#111d35;color:#d9e5ff;padding:14px;border-radius:10px;overflow:auto;font-size:12px}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}.step{padding:10px;border:1px solid var(--line);border-radius:9px;background:#fafbfd;font-size:12px}.step b{display:block;margin-bottom:4px}
-.notice{border-left:4px solid #d69a2d;background:#fff8e9;padding:12px 14px;border-radius:7px;color:#60491d;font-size:13px;margin-top:14px}
-.empty{padding:24px;text-align:center;color:var(--muted)}
-@media(max-width:850px){.layout{grid-template-columns:1fr}nav{display:flex;overflow:auto;padding:8px}nav small{display:none}nav button{white-space:nowrap;width:auto}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}main{padding:18px}}
-@media(max-width:560px){header{padding:0 14px}.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}h1{font-size:22px}}
+*{box-sizing:border-box}html{width:100%;min-height:100%;overflow-x:hidden}body{margin:0;min-width:320px;width:100%;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{min-height:60px;background:#111d35;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(12px,3vw,28px);position:sticky;top:0;z-index:5}.brand{font-weight:750;letter-spacing:.2px;font-size:clamp(16px,2vw,20px)}.brand span{color:#8fb1ff}.tag{font-size:12px;color:#c9d6ef;border:1px solid #40506d;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 60px);width:100%;max-width:1600px;margin:0 auto}nav{background:#182641;padding:18px 12px;color:#d8e1f1;min-width:0}nav small{display:block;color:#8293b1;padding:10px 12px 6px}nav button{width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:11px 12px;border-radius:9px;cursor:pointer;font-size:14px;margin:2px 0}nav button.active,nav button:hover{background:#2b3d60;color:white}
+main{padding:clamp(14px,3vw,32px);min-width:0;width:100%;max-width:1280px;margin:0 auto}.page{display:none;min-width:0}.page.active{display:block}h1{font-size:clamp(21px,3vw,27px);line-height:1.25;margin:0 0 5px;overflow-wrap:anywhere}h2{font-size:17px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 22px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,20px);box-shadow:0 3px 12px #1b2b4a08;min-width:0;overflow:hidden}.stat{font-size:28px;font-weight:750;margin-top:6px}.muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.btn{border:0;border-radius:9px;background:var(--blue);color:white;padding:10px 14px;font-weight:650;cursor:pointer;min-height:42px}.btn.secondary{background:#edf1f8;color:#263650}.btn:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{font:inherit;width:100%;max-width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:11px;background:white;color:var(--ink)}input[type=file]{padding:9px;font-size:13px}textarea{min-height:120px;resize:vertical}.field{margin:12px 0;min-width:0}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word}th{color:var(--muted);font-size:12px}.pill{font-size:12px;border-radius:99px;padding:4px 8px;background:#edf1f8;color:#43516a;white-space:nowrap}.ok{background:#e5f5ee;color:var(--green)}.warn{background:#fff4df;color:var(--amber)}.err{background:#ffeaec;color:var(--red)}.drop{border:2px dashed #b9c7df;border-radius:12px;padding:clamp(16px,4vw,28px);text-align:center;background:#f9fbff}.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}.preview-item{border:1px solid var(--line);border-radius:9px;padding:7px;min-width:0;font-size:12px;overflow:hidden}.preview-item img{display:block;width:100%;height:90px;object-fit:contain;background:#f4f6fa;border-radius:6px}.preview-item div{margin-top:5px;overflow-wrap:anywhere}.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}.step{padding:10px;border:1px solid var(--line);border-radius:9px;background:#fafbfd;font-size:12px;min-width:0}.step b{display:block;margin-bottom:4px}.notice{border-left:4px solid #d69a2d;background:#fff8e9;padding:12px 14px;border-radius:7px;color:#60491d;font-size:13px;margin-top:14px}.empty{padding:24px;text-align:center;color:var(--muted)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{display:flex;align-items:center;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:8px;position:sticky;top:60px;z-index:4;white-space:nowrap}nav small{display:none}nav button{flex:0 0 auto;width:auto;margin:0;padding:10px 12px}main{padding:18px}.two{grid-template-columns:1fr}}
+@media(max-width:600px){header{min-height:54px;padding:8px 12px}.tag{font-size:10px;padding:3px 6px}.layout{min-height:calc(100vh - 54px)}nav{top:54px;padding:7px 8px}nav button{font-size:13px;padding:9px 10px}.grid{grid-template-columns:1fr 1fr;gap:10px}main{padding:14px 12px}.card{padding:14px}.steps{grid-template-columns:1fr 1fr}.stat{font-size:24px}.sub{font-size:14px;margin-bottom:16px}table{font-size:12px}th,td{padding:8px 5px}}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.tag{max-width:125px;white-space:normal;text-align:center}nav button{font-size:12px;padding:8px 9px}}
 </style>
 </head>
 <body>
-<header><div class="brand">PLC <span>AI Studio</span></div><div class="tag">LS XGI · 웹 프로토타입</div></header>
+<header><div class="brand">PLC <span>AI Studio</span></div><div class="tag">LS XGI · 사진 기반 보조 도구</div></header>
 <div class="layout">
 <nav>
 <small>WORKSPACE</small>
@@ -54,18 +38,19 @@ pre{white-space:pre-wrap;background:#111d35;color:#d9e5ff;padding:14px;border-ra
 </div>
 <div class="two" style="margin-top:16px">
 <div class="card"><h2>최근 프로젝트</h2><div id="recent" class="empty">등록된 프로젝트가 없습니다.</div></div>
-<div class="card"><h2>작업 시작</h2><p class="muted">먼저 XG5000 프로젝트 또는 내보내기 파일을 등록하세요.</p><button class="btn" onclick="go('projects')">프로젝트 등록하기</button></div>
+<div class="card"><h2>작업 시작</h2><p class="muted">먼저 설비를 등록하고 관련 래더 화면 사진을 첨부하세요.</p><button class="btn" onclick="go('projects')">프로젝트 등록하기</button></div>
 </div>
-<div class="notice">현재 버전은 화면 및 작업 흐름을 확인하는 프런트엔드 시제품입니다. 실제 PLC 래더 분석·수정·XG5000 재생성은 아직 연결되지 않았습니다.</div>
+<div class="notice">현재 버전은 래더 사진 첨부와 작업 흐름을 확인하는 프런트엔드 시제품입니다. 실제 이미지 판독, PLC 논리 분석·수정 및 XG5000 재생성은 아직 연결되지 않았습니다.</div>
 </section>
 <section id="projects" class="page">
-<h1>프로젝트 관리</h1><p class="sub">원본 파일은 수정하지 않고 업로드 목록으로 관리합니다.</p>
+<h1>프로젝트 관리</h1><p class="sub">PLC 원본 파일은 받지 않습니다. 필요한 래더 화면 사진만 기기 내에서 미리 확인합니다.</p>
 <div class="card">
 <h2>새 프로젝트 등록</h2>
+<div class="notice" style="border-left-color:#16845b;background:#eaf7f1;color:#174b37"><b>보안 우선 운영</b><br>이 GitHub Pages 시제품은 사진을 서버로 전송하거나 저장하지 않습니다. 사진은 현재 브라우저 화면에서 미리보기만 합니다. 다만 회사 보안 규정상 외부 웹페이지에서 사진을 여는 것 자체가 제한될 수 있으니, 승인된 자료만 사용하세요.</div>
 <div class="field"><label>설비명</label><input id="equip" placeholder="예: 1계열 송풍기"></div>
 <div class="field"><label>PLC 모델</label><select id="model"><option>LS XGI</option><option>LS XGK</option><option>LS XGB</option></select></div>
-<div class="field"><label>프로젝트 / 내보내기 파일</label><input id="files" type="file" multiple accept=".xgp,.prg,.gdv,.cfg,.zip,.pdf,.csv,.txt"></div>
-<div class="muted">GitHub Pages 미리보기 버전입니다. 프로젝트명과 파일명은 현재 브라우저 화면에서만 임시 관리되며 서버에 업로드되거나 영구 저장되지 않습니다.</div>
+<div class="field"><label>래더 화면 사진 첨부 (기기 내 미리보기)</label><input id="files" type="file" multiple accept="image/png,image/jpeg,image/webp" onchange="previewFiles(this,'projectPreview')"><div class="row" style="margin-top:8px"><span class="muted">PNG·JPG·WEBP / 최대 10장 / 파일당 10MB</span><button type="button" class="btn secondary" onclick="clearImages('files','projectPreview')">사진 지우기</button></div><div id="projectPreview" class="preview-grid"></div></div>
+<div class="muted">사진 파일 내용은 서버에 전송되지 않습니다. 등록 목록에는 사진 파일명만 표시됩니다. 설비명, IP 주소, 네트워크명, 주석 등 민감정보는 첨부 전에 가려 주세요.</div>
 <div style="margin-top:14px"><button class="btn" onclick="addProject()">프로젝트 등록</button></div>
 </div>
 <div class="card" style="margin-top:16px"><h2>등록 목록</h2><div id="projectTable" class="empty">등록된 프로젝트가 없습니다.</div></div>
@@ -83,7 +68,8 @@ pre{white-space:pre-wrap;background:#111d35;color:#d9e5ff;padding:14px;border-ra
 <h1>프로그램 수정</h1><p class="sub">자연어로 수정 의도를 기록하고 변경 제안서를 준비합니다.</p>
 <div class="card">
 <div class="field"><label>대상 프로젝트</label><select id="modifyProject"><option value="">프로젝트 선택</option></select></div>
-<div class="field"><label>수정 요청</label><textarea id="modifyPrompt" placeholder="예: 펌프 자동운전 조건에 수위 LOW 접점을 추가하고, 기존 수동운전 조건은 유지해 주세요."></textarea></div>
+<div class="field"><label>수정 요청</label><textarea id="modifyPrompt" placeholder="예: 사진의 자동운전 조건에 수위 LOW 접점을 추가하고, 기존 수동운전 조건은 유지해 주세요."></textarea></div>
+<div class="field"><label>수정 대상 래더 사진 첨부 (기기 내 미리보기)</label><input id="modifyImages" type="file" multiple accept="image/png,image/jpeg,image/webp" onchange="previewFiles(this,'modifyPreview')"><div class="row" style="margin-top:8px"><span class="muted">PNG·JPG·WEBP / 최대 10장 / 파일당 10MB</span><button type="button" class="btn secondary" onclick="clearImages('modifyImages','modifyPreview')">사진 지우기</button></div><div id="modifyPreview" class="preview-grid"></div><div class="notice">사진은 이 브라우저에서 미리보기만 합니다. AI 분석 서버로 전송되지 않습니다. 회사명·설비명·IP·실제 디바이스 주소·운영정보 등은 가림 처리하고, 회사 보안 담당자의 외부 반출 승인 여부를 먼저 확인하세요.</div></div>
 <div class="field"><label>수정 범위</label><select id="scope"><option>선택한 네트워크만 수정</option><option>관련 네트워크 및 영향 범위 분석</option><option>수정안만 작성하고 원본은 유지</option></select></div>
 <button class="btn" onclick="makeChange()">수정 제안서 만들기</button>
 <div id="changeResult" style="margin-top:16px"></div>
@@ -110,10 +96,12 @@ pre{white-space:pre-wrap;background:#111d35;color:#d9e5ff;padding:14px;border-ra
 <section id="guide" class="page">
 <h1>개발 안내</h1><p class="sub">실제 운영 서비스로 전환하기 위한 기술 검증 항목입니다.</p>
 <div class="card">
-<h2>필요한 연동 모듈</h2>
-<div class="steps"><div class="step"><b>01 · 파일 처리</b>XG5000 프로젝트 구조와 내보내기 항목 판별</div><div class="step"><b>02 · 파서</b>래더·변수·주석의 중간 표현 생성</div><div class="step"><b>03 · AI 엔진</b>요구사항을 제한된 변경안으로 변환</div><div class="step"><b>04 · 검증·출력</b>정적 검사 및 XG5000 재가져오기</div></div>
+<h2>보안 운영 원칙</h2>
+<ul><li><b>PLC 원본 파일 업로드 금지:</b> XG5000 프로젝트 및 백업 파일은 이 웹사이트에 첨부하지 않습니다.</li><li><b>사진 최소화:</b> 수정에 필요한 네트워크 부분만 캡처하고 민감정보는 사전에 마스킹합니다.</li><li><b>현재 시제품:</b> 이미지 파일은 브라우저 메모리에서 미리보기만 하며 서버 전송·영구 저장·AI 판독은 하지 않습니다.</li><li><b>외부 서비스 사용 전:</b> 회사 보안 규정과 승인 절차를 확인하고, 승인되지 않은 사진은 업로드하지 않습니다.</li><li><b>자료 정리:</b> 작업 후 사진 지우기 버튼을 누르거나 브라우저 탭을 닫습니다.</li></ul>
+<h2 style="margin-top:20px">필요한 연동 모듈</h2>
+<div class="steps"><div class="step"><b>01 · 이미지 판독</b>래더 사진의 접점·코일·주소·주석 인식</div><div class="step"><b>02 · 논리 구성</b>네트워크와 인터록 관계 구조화</div><div class="step"><b>03 · AI 변경안</b>요구사항에 맞춘 변경 전후 비교</div><div class="step"><b>04 · 검증·출력</b>원본 대조, XG5000 검증 및 승인</div></div>
 <h2 style="margin-top:20px">운영 전 필수 결정</h2>
-<ul><li>정확한 XG5000 버전과 샘플 프로젝트로 파일 호환성 시험</li><li>회사 PC에 설치할 Windows 변환 에이전트의 배포·업데이트 방식</li><li>프로젝트 암호화, 접근 권한, 보관 기간 및 백업 정책</li><li>수정본 승인 절차와 원본 복구 절차</li></ul>
+<ul><li>사진 판독은 해상도·잘림·주석 가독성에 영향을 받으므로 원본 프로젝트 또는 내보내기 자료와 대조</li><li>정확한 XG5000 버전과 샘플 프로젝트로 파일 호환성 시험</li><li>회사 PC에 설치할 Windows 변환 에이전트의 배포·업데이트 방식</li><li>프로젝트 암호화, 접근 권한, 보관 기간 및 백업 정책</li><li>수정본 승인 절차와 원본 복구 절차</li></ul>
 </div>
 </section>
 </main>
@@ -132,22 +120,39 @@ function refresh(){
  document.getElementById('historyList').innerHTML=history.length?history.map(h=>`<p><b>${esc(h.type)}</b> · ${esc(h.project)}<br><span class="muted">${esc(h.detail)} · ${h.date}</span></p>`).join(''):'<div class="empty">아직 수정 이력이 없습니다.</div>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const previewUrls = new Map();
+function clearImages(inputId,targetId){
+ const input=document.getElementById(inputId), target=document.getElementById(targetId);
+ if(input) input.value='';
+ if(target){ [...(previewUrls.get(targetId)||[])].forEach(url=>URL.revokeObjectURL(url)); previewUrls.delete(targetId); target.innerHTML=''; }
+}
+function previewFiles(input,targetId){
+ const target=document.getElementById(targetId); if(!target)return;
+ clearImages(input.id,targetId);
+ const files=[...input.files];
+ if(files.length>10){alert('사진은 한 번에 최대 10장까지 첨부할 수 있습니다.');input.value='';return;}
+ const invalid=files.find(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024);
+ if(invalid){alert('JPG·PNG·WEBP 이미지 중 파일당 10MB 이하만 첨부할 수 있습니다.');input.value='';return;}
+ const urls=[];
+ files.forEach(file=>{ const url=URL.createObjectURL(file); urls.push(url); const item=document.createElement('div'); item.className='preview-item'; const img=document.createElement('img'); img.src=url; img.alt='첨부 사진 미리보기'; const name=document.createElement('div'); name.textContent=file.name; item.append(img,name); target.append(item); });
+ previewUrls.set(targetId,urls);
+}
 function addProject(){
  const name=document.getElementById('equip').value.trim(), fs=[...document.getElementById('files').files];
  if(!name){alert('설비명을 입력해 주세요.');return}
  projects.push({name,model:document.getElementById('model').value,files:fs.map(f=>f.name),date:new Date().toLocaleDateString('ko-KR')});
- document.getElementById('equip').value='';document.getElementById('files').value='';refresh();alert('현재 브라우저 세션에 프로젝트 목록을 등록했습니다.');
+ document.getElementById('equip').value='';clearImages('files','projectPreview');refresh();alert('프로젝트 목록을 현재 브라우저 세션에 등록했습니다. 사진 파일은 서버에 전송되지 않았습니다.');
 }
 function mockAnalysis(){
  const p=projects[+document.getElementById('analysisProject').value],q=document.getElementById('analysisPrompt').value.trim();
  if(!p||!q){alert('프로젝트와 분석 요청을 입력해 주세요.');return}
- document.getElementById('analysisResult').innerHTML=`<div class="notice">시제품 미리보기입니다. 실제 래더 파일 파싱이나 AI 분석은 실행되지 않았습니다.</div><h2 style="margin-top:14px">분석 작업 접수 미리보기</h2><p><b>대상:</b> ${esc(p.name)}</p><p><b>요청:</b> ${esc(q)}</p><p><b>실제 구현 시 분석할 항목:</b> 프로그램 블록, 네트워크, 변수·주석, 접점·코일 참조, 인터록 관계.</p>`;
+ document.getElementById('analysisResult').innerHTML=`<div class="notice">시제품 미리보기입니다. 실제 래더 사진 판독이나 AI 분석은 실행되지 않았습니다.</div><h2 style="margin-top:14px">분석 작업 접수 미리보기</h2><p><b>대상:</b> ${esc(p.name)}</p><p><b>요청:</b> ${esc(q)}</p><p><b>실제 구현 시 분석할 항목:</b> 사진 속 네트워크 번호, 디바이스 주소, 변수·주석, 접점·코일 및 인터록 관계.</p>`;
 }
 function makeChange(){
- const p=projects[+document.getElementById('modifyProject').value],q=document.getElementById('modifyPrompt').value.trim();
+ const p=projects[+document.getElementById('modifyProject').value],q=document.getElementById('modifyPrompt').value.trim(),imgs=[...document.getElementById('modifyImages').files];
  if(!p||!q){alert('프로젝트와 수정 요청을 입력해 주세요.');return}
  history.unshift({type:'수정 제안 요청',project:p.name,detail:q,date:new Date().toLocaleString('ko-KR')});refresh();
- document.getElementById('changeResult').innerHTML=`<div class="notice">실제 PLC 코드는 변경되지 않았습니다. 이 화면은 요구사항 접수 및 변경 검토 흐름의 시제품입니다.</div><h2 style="margin-top:14px">변경 요청서</h2><p><b>대상 프로젝트:</b> ${esc(p.name)}</p><p><b>요청:</b> ${esc(q)}</p><p><b>다음 단계:</b> 대상 네트워크 식별 → 변경 전후 논리 비교 → 인터록 보존 검사 → 담당자 승인.</p>`;
+ document.getElementById('changeResult').innerHTML=`<div class="notice">실제 PLC 코드는 변경되지 않았습니다. 첨부 사진은 브라우저에서 미리보기만 하며 서버로 전송되지 않습니다. AI 판독·수정 기능은 아직 연결되지 않았습니다.</div><h2 style="margin-top:14px">변경 요청서</h2><p><b>대상 프로젝트:</b> ${esc(p.name)}</p><p><b>요청:</b> ${esc(q)}</p><p><b>첨부 래더 사진:</b> ${imgs.length}개</p><p><b>다음 단계:</b> 대상 네트워크 식별 → 변경 전후 논리 비교 → 인터록 보존 검사 → 담당자 승인.</p>`;
 }
 refresh();
 </script>
