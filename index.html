@@ -25,7 +25,7 @@ details.fold[open] summary:after{content:'－'}details.fold .fold-body{padding:0
 <h2>계정별 예상 잔액</h2><p class="note">각 계정의 연간 예산에서 SAP 사용액과 앞으로의 예정 지출을 차감한 금액입니다. 예상 잔액을 중심으로 확인하세요.</p><div id="budgetWarnings"></div><div id="accountCards" class="account-cards"></div>
 <details class="fold"><summary>연간 예산 입력 및 수정</summary><div class="fold-body"><div class="note">계정별 연간 확정 예산을 입력하세요. 숫자는 천 단위 콤마가 자동 적용됩니다.</div><div id="budgetInputs" class="formgrid" style="margin-top:12px"></div><div class="actions"><button class="primary" id="saveBudgets">연간 예산 저장</button></div></div></details>
 <details class="fold"><summary>월별 SAP 사용액 입력</summary><div class="fold-body"><div class="note">계정별 사용액을 월별로 입력합니다. 표를 좌우로 이동해도 계정명과 월 제목이 고정됩니다.</div><div id="sapMatrix" class="month-matrix" style="margin-top:12px"></div><div class="actions"><button class="primary" id="saveSapMatrix">월별 SAP 입력 저장</button></div><div id="sapHistory"></div></div></details>
-<details class="fold forecast-fold"><summary>예상 지출 등록 <span class="pill">핵심 기능</span></summary><div class="fold-body"><div class="note">월별로 예상 지출을 등록하고 관리합니다. 불필요한 월은 일괄 삭제할 수 있습니다.</div><div class="formgrid" style="margin-top:12px"><div class="field"><label>예상 지출 월</label><input type="month" id="fMonth" class="forecast-add-month"></div><div class="field"><label>예산 계정</label><select id="fAccount"></select></div><div class="field"><label>예상 금액 (원)</label><input type="text" inputmode="numeric" class="num-input" id="fAmount" placeholder="예: 12,000,000"></div><div class="field" style="grid-column:1/-1"><label>비고 (선택)</label><input id="fNote" maxlength="100" placeholder="예: 펌프 수선 예정"></div></div><div class="actions"><button class="primary" id="addForecast">예상 지출 추가</button></div><div id="forecastList" class="forecast-list" style="margin-top:12px"></div></div></details>
+<details class="fold forecast-fold"><summary>예상 지출 등록</summary><div class="fold-body"><div class="note">월별로 예상 지출을 등록하고 관리합니다. 불필요한 월은 일괄 삭제할 수 있습니다.</div><div class="formgrid" style="margin-top:12px"><div class="field"><label>예상 지출 월</label><input type="month" id="fMonth" class="forecast-add-month"></div><div class="field"><label>예산 계정</label><select id="fAccount"></select></div><div class="field"><label>예상 금액 (원)</label><input type="text" inputmode="numeric" class="num-input" id="fAmount" placeholder="예: 12,000,000"></div><div class="field" style="grid-column:1/-1"><label>비고 (선택)</label><input id="fNote" maxlength="100" placeholder="예: 펌프 수선 예정"></div></div><div class="actions"><button class="primary" id="addForecast">예상 지출 추가</button></div><div id="forecastList" class="forecast-list" style="margin-top:12px"></div></div></details>
 <footer>Firebase 공동 저장 방식입니다. 인터넷 연결이 필요하며, 백업 다운로드 기능을 정기적으로 이용하세요.</footer>
 </main>
 <script type="module">
@@ -76,7 +76,7 @@ async function save(){
       const snapData=(await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')).getDoc;
       // The next realtime snapshot becomes the authoritative baseline.
     }
-    setStatus('실시간 공동 저장 연결됨');
+    setStatus('연결됨');
   }catch(err){console.error(err);setStatus('저장 오류: '+(err.code||err.message),true);alert('클라우드 저장에 실패했습니다. 인터넷 연결을 확인하고 백업 파일도 보관해주세요.\n'+(err.message||''));}
   finally{saving=false}
 }
@@ -92,7 +92,7 @@ function initCloud(){
           else {db=clone(remote);baseline=clone(remote);localStorage.setItem(key,JSON.stringify(db));}
         }else if(!saving && !pending){db=clone(remote);baseline=clone(remote);localStorage.setItem(key,JSON.stringify(db));render();}
       }else if(firstSnapshot){firstSnapshot=false; if(Object.keys(db).length){await setDoc(cloudRef,{years:clone(db),updatedAt:Date.now()});baseline=clone(db)}else await setDoc(cloudRef,{years:{},updatedAt:Date.now()});}
-      cloudReady=true;setStatus('실시간 공동 저장 연결됨');
+      cloudReady=true;setStatus('연결됨');
       if(pending)save();
     }catch(err){console.error(err);setStatus('초기 동기화 오류',true)}
   },err=>{console.error(err);setStatus('연결 오류: '+(err.code||err.message),true)});
