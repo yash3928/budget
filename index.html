@@ -56,11 +56,14 @@ input,textarea,select{font:inherit;width:100%;max-width:100%;min-width:0;border:
 <div class="card" style="margin-top:16px"><h2>등록 목록</h2><div id="projectTable" class="empty">등록된 프로젝트가 없습니다.</div></div>
 </section>
 <section id="analysis" class="page">
-<h1>AI 프로그램 분석</h1><p class="sub">분석할 프로젝트를 선택하고 분석 요청을 작성합니다.</p>
+<h1>래더 사진 분석</h1><p class="sub">LS XGI 래더 화면을 첨부하고 분석할 내용을 지정합니다. PLC 원본 프로젝트는 업로드하지 않습니다.</p>
 <div class="card">
-<div class="field"><label>프로젝트</label><select id="analysisProject"><option value="">프로젝트 선택</option></select></div>
-<div class="field"><label>분석 요청</label><textarea id="analysisPrompt" placeholder="예: 펌프 자동·수동 운전 조건과 인터록 관계를 분석해 주세요."></textarea></div>
-<button class="btn" onclick="mockAnalysis()">분석 요청 미리보기</button>
+<div class="notice" style="border-left-color:#16845b;background:#eaf7f1;color:#174b37"><b>사진 분석 준비 단계</b><br>현재 화면은 사진 선택·미리보기·요청 구성까지 지원합니다. Vision AI 연결 전이므로 실제 접점 판독이나 논리 분석을 수행했다고 표시하지 않습니다.</div>
+<div class="field"><label>대상 프로젝트</label><select id="analysisProject"><option value="">프로젝트 선택</option></select></div>
+<div class="field"><label>래더 사진 첨부</label><input id="analysisImages" type="file" multiple accept="image/png,image/jpeg,image/webp" onchange="previewFiles(this,'analysisPreview')"><div class="row" style="margin-top:8px"><span class="muted">PNG·JPG·WEBP / 최대 10장 / 파일당 10MB</span><button type="button" class="btn secondary" onclick="clearImages('analysisImages','analysisPreview')">사진 지우기</button></div><div id="analysisPreview" class="preview-grid"></div></div>
+<div class="field"><label>분석 요청</label><textarea id="analysisPrompt" placeholder="예: 이 네트워크의 자동·수동 운전 조건과 인터록 관계를 설명해 주세요."></textarea></div>
+<div class="field"><label>분석 범위</label><select id="analysisMode"><option>접점·코일·주소 판독</option><option>직렬·병렬 및 논리 관계 분석</option><option>자기유지·인터록 분석</option><option>타이머·카운터 및 명령어 분석</option><option>전체 네트워크 종합 분석</option></select></div>
+<button class="btn" onclick="prepareAnalysis()">분석 요청 구성</button>
 <div id="analysisResult" style="margin-top:16px"></div>
 </div>
 </section>
@@ -97,7 +100,7 @@ input,textarea,select{font:inherit;width:100%;max-width:100%;min-width:0;border:
 <h1>개발 안내</h1><p class="sub">실제 운영 서비스로 전환하기 위한 기술 검증 항목입니다.</p>
 <div class="card">
 <h2>보안 운영 원칙</h2>
-<ul><li><b>PLC 원본 파일 업로드 금지:</b> XG5000 프로젝트 및 백업 파일은 이 웹사이트에 첨부하지 않습니다.</li><li><b>사진 최소화:</b> 수정에 필요한 네트워크 부분만 캡처하고 민감정보는 사전에 마스킹합니다.</li><li><b>현재 시제품:</b> 이미지 파일은 브라우저 메모리에서 미리보기만 하며 서버 전송·영구 저장·AI 판독은 하지 않습니다.</li><li><b>외부 서비스 사용 전:</b> 회사 보안 규정과 승인 절차를 확인하고, 승인되지 않은 사진은 업로드하지 않습니다.</li><li><b>자료 정리:</b> 작업 후 사진 지우기 버튼을 누르거나 브라우저 탭을 닫습니다.</li></ul>
+<ul><li><b>PLC 원본 파일 업로드 금지:</b> XG5000 프로젝트 및 백업 파일은 이 웹사이트에 첨부하지 않습니다.</li><li><b>사진 최소화:</b> 수정에 필요한 네트워크 부분만 캡처하고 민감정보는 사전에 마스킹합니다.</li><li><b>현재 시제품:</b> 이미지 파일은 브라우저 메모리에서 미리보기만 하며 서버 전송·영구 저장·AI 판독은 하지 않습니다. 분석 요청 구성은 가능하지만 실제 Vision AI 연동은 다음 개발 단계입니다.</li><li><b>외부 서비스 사용 전:</b> 회사 보안 규정과 승인 절차를 확인하고, 승인되지 않은 사진은 업로드하지 않습니다.</li><li><b>자료 정리:</b> 작업 후 사진 지우기 버튼을 누르거나 브라우저 탭을 닫습니다.</li></ul>
 <h2 style="margin-top:20px">필요한 연동 모듈</h2>
 <div class="steps"><div class="step"><b>01 · 이미지 판독</b>래더 사진의 접점·코일·주소·주석 인식</div><div class="step"><b>02 · 논리 구성</b>네트워크와 인터록 관계 구조화</div><div class="step"><b>03 · AI 변경안</b>요구사항에 맞춘 변경 전후 비교</div><div class="step"><b>04 · 검증·출력</b>원본 대조, XG5000 검증 및 승인</div></div>
 <h2 style="margin-top:20px">운영 전 필수 결정</h2>
@@ -143,10 +146,11 @@ function addProject(){
  projects.push({name,model:document.getElementById('model').value,files:fs.map(f=>f.name),date:new Date().toLocaleDateString('ko-KR')});
  document.getElementById('equip').value='';clearImages('files','projectPreview');refresh();alert('프로젝트 목록을 현재 브라우저 세션에 등록했습니다. 사진 파일은 서버에 전송되지 않았습니다.');
 }
-function mockAnalysis(){
- const p=projects[+document.getElementById('analysisProject').value],q=document.getElementById('analysisPrompt').value.trim();
- if(!p||!q){alert('프로젝트와 분석 요청을 입력해 주세요.');return}
- document.getElementById('analysisResult').innerHTML=`<div class="notice">시제품 미리보기입니다. 실제 래더 사진 판독이나 AI 분석은 실행되지 않았습니다.</div><h2 style="margin-top:14px">분석 작업 접수 미리보기</h2><p><b>대상:</b> ${esc(p.name)}</p><p><b>요청:</b> ${esc(q)}</p><p><b>실제 구현 시 분석할 항목:</b> 사진 속 네트워크 번호, 디바이스 주소, 변수·주석, 접점·코일 및 인터록 관계.</p>`;
+function prepareAnalysis(){
+ const p=projects[+document.getElementById('analysisProject').value],q=document.getElementById('analysisPrompt').value.trim(),imgs=[...document.getElementById('analysisImages').files],mode=document.getElementById('analysisMode').value;
+ if(!p||!q||!imgs.length){alert('프로젝트, 래더 사진, 분석 요청을 모두 입력해 주세요.');return}
+ const safeNames=imgs.map(f=>esc(f.name)).join('<br>');
+ document.getElementById('analysisResult').innerHTML=`<div class="notice"><b>분석 요청 구성이 완료되었습니다.</b><br>아직 Vision AI 분석 서버가 연결되지 않아 실제 이미지 판독은 수행하지 않았습니다. 이 단계에서는 사진이 브라우저 미리보기로만 열리며 서버로 전송되지 않습니다.</div><h2 style="margin-top:14px">분석 요청 요약</h2><p><b>대상:</b> ${esc(p.name)} · LS XGI</p><p><b>사진 수:</b> ${imgs.length}장</p><p><b>파일:</b><br>${safeNames}</p><p><b>분석 범위:</b> ${esc(mode)}</p><p><b>요청:</b> ${esc(q)}</p><h2>AI 연동 후 수행할 분석</h2><ol><li>이미지 품질 및 네트워크 경계 확인</li><li>접점·코일·주소·명령어 판독</li><li>직렬·병렬 연결 구조화</li><li>판독 불확실 항목을 사용자에게 확인</li><li>논리 설명과 래더 재구성 이미지 생성</li></ol><p class="muted">사진 파일은 현재 서버에 저장되지 않습니다. 분석이 끝나면 사진 지우기를 눌러 미리보기를 정리할 수 있습니다.</p>`;
 }
 function makeChange(){
  const p=projects[+document.getElementById('modifyProject').value],q=document.getElementById('modifyPrompt').value.trim(),imgs=[...document.getElementById('modifyImages').files];
